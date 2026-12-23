@@ -11,8 +11,15 @@ spring:
       ddl-auto: validate
     properties:
       hibernate.jdbc.time_zone: UTC
+  data:
+    web:
+      pageable:
+        max-page-size: 100
+        serialization-mode: via-dto
 
 server:
+  # Sem autenticação: por padrão, só aceita conexões da própria máquina.
+  address: ${SERVER_ADDRESS:127.0.0.1}
   port: ${SERVER_PORT:8080}
 
 agendavet:
