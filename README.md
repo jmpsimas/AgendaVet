@@ -2,7 +2,18 @@
 
 Sistema de gestão de consultas veterinárias (projeto de portfólio).
 
-**Em desenvolvimento** — API REST pronta; interface web a seguir.
+**Em desenvolvimento** — API REST e interface web prontas; revisão final a seguir.
+
+## Executar a interface
+
+Exige Node 24 e a API rodando (abaixo).
+
+```bash
+cd frontend
+npm ci
+npm run dev   # http://127.0.0.1:5173
+npm test
+```
 
 ## Executar a API
 
