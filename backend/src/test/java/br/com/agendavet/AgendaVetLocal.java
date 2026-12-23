@@ -16,6 +16,8 @@ public class AgendaVetLocal {
         System.setProperty("spring.datasource.url", postgres.getJdbcUrl("postgres", "postgres"));
         System.setProperty("spring.datasource.username", "postgres");
         System.setProperty("spring.datasource.password", "postgres");
+        // Se quem iniciou o processo (Maven, IDE) for encerrado, sai também e desliga o banco.
+        ProcessHandle.current().parent().ifPresent(pai -> pai.onExit().thenRun(() -> System.exit(0)));
         SpringApplication.run(AgendaVetApplication.class, args);
     }
 }
