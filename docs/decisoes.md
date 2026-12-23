@@ -11,3 +11,9 @@
 | Sem autenticação nesta versão | Fora do escopo; a aplicação é de uso local e não deve ser exposta na internet. |
 
 Status: `AGENDADA → CONFIRMADA → EM_ATENDIMENTO → FINALIZADA`; `AGENDADA` e `CONFIRMADA` podem ir para `CANCELADA`.
+
+## Regras
+- Reagendar (só `AGENDADA`/`CONFIRMADA`) volta a consulta para `AGENDADA`.
+- Duração padrão de 30 min (10 a 240).
+- Agendamento bloqueia veterinário e depois animal (`FOR UPDATE`, ordem fixa); as restrições `EXCLUDE` são a última barreira.
+- Painel: "pendentes" são as consultas do dia não finalizadas nem canceladas.
