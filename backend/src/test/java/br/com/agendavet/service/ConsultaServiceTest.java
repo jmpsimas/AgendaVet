@@ -6,10 +6,15 @@ import br.com.agendavet.dto.*;
 import br.com.agendavet.exception.ConflitoException;
 import br.com.agendavet.exception.RecursoNaoEncontradoException;
 import br.com.agendavet.exception.RegraDeNegocioException;
+import br.com.agendavet.repository.ConsultaRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Duration;
 import java.time.LocalDate;
@@ -40,6 +45,10 @@ class ConsultaServiceTest extends IntegracaoTest {
     VeterinarioService veterinarios;
     @Autowired
     PainelService painel;
+    @Autowired
+    ConsultaRepository repositorio;
+    @Autowired
+    PlatformTransactionManager transacoes;
 
     Long rex;
     Long mimi;
@@ -152,6 +161,21 @@ class ConsultaServiceTest extends IntegracaoTest {
         assertThat(simultaneamente(() -> agendar(rex, vetA, AMANHA), () -> agendar(rex, vetB, AMANHA)))
                 .hasSize(1).first().isInstanceOf(ConflitoException.class);
         assertThat(totalDeConsultas()).isOne();
+    }
+
+    @Test
+    void alteracaoSobreVersaoDesatualizadaNaoSobrescreveAOutra() {
+        Long id = agendar(rex, vetA, AMANHA).id();
+        var externa = new TransactionTemplate(transacoes);
+        var paralela = new TransactionTemplate(transacoes);
+        paralela.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+
+        assertThatThrownBy(() -> externa.executeWithoutResult(tx -> {
+            var antiga = repositorio.findById(id).orElseThrow();
+            paralela.executeWithoutResult(outra -> consultas.cancelar(id, new CancelamentoRequest("Tutor avisou")));
+            antiga.confirmar();
+        })).isInstanceOf(OptimisticLockingFailureException.class);
+        assertThat(consultas.obter(id).status()).isEqualTo(StatusConsulta.CANCELADA);
     }
 
     @Test
