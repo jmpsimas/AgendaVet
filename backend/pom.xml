@@ -13,7 +13,7 @@
 
     <groupId>br.com.agendavet</groupId>
     <artifactId>agendavet-backend</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
+    <version>1.0.1</version>
     <name>AgendaVet</name>
 
     <properties>
