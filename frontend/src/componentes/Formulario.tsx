@@ -14,12 +14,19 @@ interface Props {
 
 export function DialogoFormulario({ titulo, rotuloEnviar, aoFechar, aoEnviar, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null)
+  const origem = useRef(document.activeElement)
   const idTitulo = useId()
   const [enviando, setEnviando] = useState(false)
   const [erro, setErro] = useState<{ mensagem: string; campos: Erros }>()
 
   useEffect(() => {
-    if (!ref.current?.open) ref.current?.showModal()
+    const dialogo = ref.current
+    const anterior = origem.current
+    if (!dialogo?.open) dialogo?.showModal()
+    // Ao desmontar, o foco volta a quem abriu o diálogo.
+    return () => queueMicrotask(() => {
+      if (!dialogo?.isConnected && anterior instanceof HTMLElement) anterior.focus()
+    })
   }, [])
 
   async function enviar(evento: FormEvent<HTMLFormElement>) {

@@ -60,7 +60,7 @@ export function ConsultaForm({ consulta, diaInicial, aoFechar, aoSalvar }: Props
           {!consulta && opcoes.dados && (
             <>
               <Campo rotulo="Animal" erro={erros.animalId}>
-                <select name="animalId" defaultValue="">
+                <select name="animalId" defaultValue="" autoFocus>
                   <option value="" disabled>Selecione</option>
                   {opcoes.dados.animais.map((a) => <option key={a.id} value={a.id}>{a.nome} ({a.tutorNome})</option>)}
                 </select>
