@@ -116,4 +116,4 @@ O backend testa contra um PostgreSQL real embutido, sem Docker.
 
 ## Uso de inteligência artificial
 
-O código, os testes e a documentação foram escritos pelo Claude (Anthropic), por meio do Claude Code, a partir da especificação e sob a aprovação do autor do repositório. Os commits mantêm essa autoria.
+O AgendaVet é um projeto de portfólio desenvolvido com Claude Code (Anthropic), sob minha direção e aprovação. A inteligência artificial foi utilizada na implementação do código, dos testes automatizados e da documentação. O histórico de commits preserva a autoria das contribuições.
