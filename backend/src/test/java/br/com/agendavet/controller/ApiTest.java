@@ -8,7 +8,9 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
+import static org.hamcrest.Matchers.contains;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.hamcrest.Matchers.contains;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -60,11 +62,35 @@ class ApiTest extends IntegracaoTest {
     }
 
     @Test
+    void filtraSomenteAsConsultasPendentes() throws Exception {
+        jdbc.execute("INSERT INTO tutor (nome, email, telefone) VALUES ('T', 't@example.com', '0')");
+        jdbc.execute("INSERT INTO animal (tutor_id, nome, especie) VALUES (1, 'Rex', 'Cão')");
+        jdbc.execute("INSERT INTO veterinario (nome, crmv) VALUES ('V', 'SP-1')");
+        for (String linha : new String[]{"10,'AGENDADA'", "11,'CANCELADA'", "12,'FINALIZADA'", "13,'EM_ATENDIMENTO'"}) {
+            String[] p = linha.split(",");
+            jdbc.execute("INSERT INTO consulta (animal_id, veterinario_id, inicio, fim, status, motivo) VALUES (1, 1, "
+                    + "'2030-01-11 " + p[0] + ":00+00', '2030-01-11 " + p[0] + ":30+00', " + p[1] + ", 'm')");
+        }
+
+        mvc.perform(get("/api/consultas?pendentes=true&sort=inicio"))
+                .andExpect(jsonPath("$.content[*].status", contains("AGENDADA", "EM_ATENDIMENTO")));
+    }
+
+    @Test
+    void bloqueiaRequisicoesQueOutroSiteConseguiriaDisparar() throws Exception {
+        mvc.perform(post("/api/consultas/1/confirmacao")).andExpect(status().isUnsupportedMediaType());
+        mvc.perform(post("/api/consultas/1/inicio").contentType(MediaType.TEXT_PLAIN))
+                .andExpect(status().isUnsupportedMediaType());
+        mvc.perform(get("http://atacante.example/api/tutores")).andExpect(status().isForbidden());
+    }
+
+    @Test
     void entradaMalFormadaResulta400() throws Exception {
         enviar("/api/tutores", "{").andExpect(status().isBadRequest());
         mvc.perform(get("/api/consultas?status=OUTRO")).andExpect(status().isBadRequest());
         mvc.perform(get("/api/consultas/abc")).andExpect(status().isBadRequest());
         mvc.perform(get("/api/tutores?sort=inexistente")).andExpect(status().isBadRequest());
+        mvc.perform(get("/api/consultas?sort=inexistente")).andExpect(status().isBadRequest());
     }
 
     @Test

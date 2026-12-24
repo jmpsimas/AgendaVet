@@ -16,7 +16,8 @@ export async function requisitar<T>(caminho: string, opcoes: { metodo?: string; 
   try {
     resposta = await fetch(`/api${caminho}`, {
       method: opcoes.metodo ?? 'GET',
-      headers: opcoes.corpo === undefined ? undefined : { 'Content-Type': 'application/json' },
+      // A API exige JSON em toda escrita (proteção contra CSRF).
+      headers: (opcoes.metodo ?? 'GET') === 'GET' ? undefined : { 'Content-Type': 'application/json' },
       body: opcoes.corpo === undefined ? undefined : JSON.stringify(opcoes.corpo),
       signal: opcoes.sinal,
     })

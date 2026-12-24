@@ -144,7 +144,7 @@ class ConsultaServiceTest extends IntegracaoTest {
         assertThatThrownBy(() -> consultas.cancelar(id, new CancelamentoRequest("x")))
                 .isInstanceOf(RegraDeNegocioException.class);
         var historico = consultas.buscar(
-                new FiltroConsulta(null, null, StatusConsulta.FINALIZADA, null, rex, null), PageRequest.of(0, 10));
+                new FiltroConsulta(null, null, StatusConsulta.FINALIZADA, null, rex, null, null), PageRequest.of(0, 10));
         assertThat(historico.getContent()).extracting(ConsultaResponse::anotacoes)
                 .containsExactly("Vacina aplicada");
     }

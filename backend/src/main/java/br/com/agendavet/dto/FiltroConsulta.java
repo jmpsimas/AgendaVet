@@ -10,5 +10,5 @@ import java.time.LocalDate;
 /** Todos os campos são opcionais; as datas são inclusivas, no fuso da clínica. */
 public record FiltroConsulta(@DateTimeFormat(iso = ISO.DATE) LocalDate de,
                              @DateTimeFormat(iso = ISO.DATE) LocalDate ate, StatusConsulta status, Long veterinarioId,
-                             Long animalId, Long tutorId) {
+                             Long animalId, Long tutorId, Boolean pendentes) {
 }

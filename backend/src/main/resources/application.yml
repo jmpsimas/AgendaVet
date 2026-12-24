@@ -24,3 +24,5 @@ server:
 
 agendavet:
   fuso-horario: ${APP_TIMEZONE:America/Sao_Paulo}
+  # Nomes pelos quais a API pode ser chamada.
+  hosts-permitidos: ${APP_HOSTS:localhost,127.0.0.1,[::1]}

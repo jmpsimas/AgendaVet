@@ -17,3 +17,4 @@ Status: `AGENDADA → CONFIRMADA → EM_ATENDIMENTO → FINALIZADA`; `AGENDADA` 
 - Duração padrão de 30 min (10 a 240).
 - Agendamento bloqueia veterinário e depois animal (`FOR UPDATE`, ordem fixa); as restrições `EXCLUDE` são a última barreira.
 - Painel: "pendentes" são as consultas do dia não finalizadas nem canceladas.
+- API sem autenticação: só `localhost`, host conferido e JSON obrigatório nas escritas (CSRF e DNS rebinding).

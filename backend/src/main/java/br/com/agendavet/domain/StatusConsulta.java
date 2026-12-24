@@ -12,6 +12,11 @@ public enum StatusConsulta {
         };
     }
 
+    /** Ainda não finalizada nem cancelada. */
+    public boolean pendente() {
+        return this != FINALIZADA && this != CANCELADA;
+    }
+
     public boolean permiteReagendar() {
         return this == AGENDADA || this == CONFIRMADA;
     }

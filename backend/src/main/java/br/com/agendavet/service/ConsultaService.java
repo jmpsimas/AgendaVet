@@ -2,6 +2,7 @@ package br.com.agendavet.service;
 
 import br.com.agendavet.domain.Animal;
 import br.com.agendavet.domain.Consulta;
+import br.com.agendavet.domain.StatusConsulta;
 import br.com.agendavet.domain.Veterinario;
 import br.com.agendavet.dto.*;
 import br.com.agendavet.exception.ConflitoException;
@@ -23,6 +24,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -168,6 +170,10 @@ public class ConsultaService {
             }
             if (f.status() != null) {
                 p.add(cb.equal(consulta.get("status"), f.status()));
+            }
+            if (Boolean.TRUE.equals(f.pendentes())) {
+                p.add(consulta.get("status").in(Arrays.stream(StatusConsulta.values())
+                        .filter(StatusConsulta::pendente).toList()));
             }
             if (f.veterinarioId() != null) {
                 p.add(cb.equal(consulta.get("veterinario").get("id"), f.veterinarioId()));
