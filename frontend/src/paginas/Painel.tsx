@@ -21,7 +21,7 @@ export function Painel() {
   const r = painel.dados?.resumo
   const indicadores = [
     { rotulo: 'Consultas hoje', valor: r?.total, filtro: '' },
-    { rotulo: 'Pendentes', valor: r?.pendentes, filtro: '' },
+    { rotulo: 'Pendentes', valor: r?.pendentes, filtro: '&status=PENDENTES' },
     { rotulo: 'Finalizadas', valor: r?.finalizadas, filtro: '&status=FINALIZADA' },
     { rotulo: 'Canceladas', valor: r?.canceladas, filtro: '&status=CANCELADA' },
   ]
@@ -37,7 +37,7 @@ export function Painel() {
       </div>
       <ul className="indicadores">
         {indicadores.map((i) => (
-          <li key={i.rotulo}>
+          <li key={i.rotulo} data-destaque={i.rotulo === 'Pendentes' || undefined}>
             <Link to={`/consultas?de=${dia}&ate=${dia}${i.filtro}`}>
               <span>{i.rotulo}</span>
               <strong>{i.valor ?? '–'}</strong>

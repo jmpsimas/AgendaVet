@@ -65,6 +65,7 @@ export function Agenda() {
               </button>
             )
           })}
+          {Array.from({ length: (7 - (grade.length % 7)) % 7 }, (_, i) => <span key={`fim-${i}`} />)}
         </div>
         <section aria-labelledby="titulo-dia">
           <h2 id="titulo-dia">{formatarDia(dia, { weekday: 'long', day: 'numeric', month: 'long' })}</h2>

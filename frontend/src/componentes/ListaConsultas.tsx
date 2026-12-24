@@ -22,8 +22,8 @@ const ROTULOS: Record<Acao, string> = {
   reagendar: 'Reagendar', cancelar: 'Cancelar consulta',
 }
 
-export function ListaConsultas({ consultas, mostrarData, aoMudar }: {
-  consultas: Consulta[]; mostrarData?: boolean; aoMudar: () => void
+export function ListaConsultas({ consultas, agruparPorDia, aoMudar }: {
+  consultas: Consulta[]; agruparPorDia?: boolean; aoMudar: () => void
 }) {
   const avisar = useAviso()
   const [aberta, setAberta] = useState<{ acao: Acao; consulta: Consulta }>()
@@ -50,39 +50,48 @@ export function ListaConsultas({ consultas, mostrarData, aoMudar }: {
 
   const fechar = () => setAberta(undefined)
 
+  const porDia = Map.groupBy(consultas, (c) => (agruparPorDia ? diaDe(c.inicio) : ''))
+
   return (
-    <>
-      <ul className="consultas">
-        {consultas.map((c) => (
-          <li key={c.id} data-status={c.status}>
-            <p className="horario">
-              <strong>{horaDe(c.inicio)}</strong>
-              <span>até {horaDe(c.fim)}</span>
-              {mostrarData && <span>{formatarDia(diaDe(c.inicio))}</span>}
-            </p>
-            <div className="detalhes">
-              <h3>{c.animalNome} <span className="selo">{ROTULOS_STATUS[c.status]}</span></h3>
-              <p>{c.motivo}</p>
-              <p className="apoio">Tutor: {c.tutorNome} · Com {c.veterinarioNome}</p>
-              {c.anotacoes && <p className="nota">Atendimento: {c.anotacoes}</p>}
-              {c.motivoCancelamento && <p className="nota">Cancelamento: {c.motivoCancelamento}</p>}
-              {erro?.id === c.id && <p className="estado erro" role="alert">{erro.mensagem}</p>}
-              {ACOES[c.status].length > 0 && (
-                <div className="acoes">
-                  {ACOES[c.status].map((acao) => (
-                    <button key={acao} type="button" disabled={ocupada === c.id}
-                      className={acao === 'cancelar' ? 'perigo' : undefined}
-                      aria-label={`${ROTULOS[acao]}: ${c.animalNome}, ${horaDe(c.inicio)}`}
-                      onClick={() => agir(acao, c)}>
-                      {ROTULOS[acao]}
-                    </button>
-                  ))}
+    <div className="lista">
+      {[...porDia].map(([dia, doDia]) => (
+        <section key={dia} className="grupo">
+          {dia && <h3 className="dia-grupo">{formatarDia(dia, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</h3>}
+          <ul className="consultas">
+            {doDia.map((c) => (
+              <li key={c.id} data-status={c.status}>
+                <p className="horario">
+                  <strong>{horaDe(c.inicio)}</strong>
+                  <span>{horaDe(c.fim)}</span>
+                </p>
+                <div className="paciente">
+                  <h4>{c.animalNome}</h4>
+                  <p>{c.tutorNome}</p>
                 </div>
-              )}
-            </div>
-          </li>
-        ))}
-      </ul>
+                <div className="assunto">
+                  <p>{c.motivo}</p>
+                  <p>{c.veterinarioNome}</p>
+                </div>
+                <p className="selo">{ROTULOS_STATUS[c.status]}</p>
+                {ACOES[c.status].length > 0 && (
+                  <div className="acoes">
+                    {ACOES[c.status].map((acao) => (
+                      <button key={acao} type="button" disabled={ocupada === c.id} data-acao={acao}
+                        aria-label={`${ROTULOS[acao]}: ${c.animalNome}, ${horaDe(c.inicio)}`}
+                        onClick={() => agir(acao, c)}>
+                        {ROTULOS[acao]}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                {c.anotacoes && <p className="nota"><b>Atendimento:</b> {c.anotacoes}</p>}
+                {c.motivoCancelamento && <p className="nota"><b>Cancelamento:</b> {c.motivoCancelamento}</p>}
+                {erro?.id === c.id && <p className="estado erro" role="alert">{erro.mensagem}</p>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
 
       {aberta?.acao === 'reagendar' && <ConsultaForm consulta={aberta.consulta} aoFechar={fechar} aoSalvar={aoMudar} />}
       {aberta?.acao === 'cancelar' && (
@@ -105,6 +114,6 @@ export function ListaConsultas({ consultas, mostrarData, aoMudar }: {
           {(erros) => <Campo rotulo="Anotações do atendimento" erro={erros.anotacoes}><textarea name="anotacoes" rows={5} maxLength={2000} /></Campo>}
         </DialogoFormulario>
       )}
-    </>
+    </div>
   )
 }
